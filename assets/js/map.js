@@ -823,10 +823,27 @@
   // it on the map and every later stage only needs the stages above it.
   const LEARNED_KEY = "dsmai-learned";
   let learned = new Set();
-  try { learned = new Set(JSON.parse(localStorage.getItem(LEARNED_KEY) || "[]")); } catch (e) { /* private mode */ }
-  function saveLearned() {
+  function readLearned() {
+    try { return new Set(JSON.parse(localStorage.getItem(LEARNED_KEY) || "[]")); } catch (e) { return new Set(learned); }
+  }
+  learned = readLearned();
+  // Another tab may have ticked things since this one loaded, so a tick
+  // re-reads what is stored and changes only its own item. Saving this tab's
+  // whole set would wipe the other tab's ticks.
+  function setLearned(id, on) {
+    learned = readLearned();
+    if (on) learned.add(id); else learned.delete(id);
     try { localStorage.setItem(LEARNED_KEY, JSON.stringify([...learned])); } catch (e) { /* private mode */ }
   }
+  window.addEventListener("storage", (e) => {
+    if (e.key !== LEARNED_KEY) return;
+    learned = readLearned();
+    if (state.study && state.focus) {
+      const top = panel.scrollTop;
+      showStudy(state.focus);
+      panel.scrollTop = top;
+    }
+  });
 
   function stages(n) {
     const out = [];
@@ -854,8 +871,7 @@
       const box = h("input", { type: "checkbox", checked: learned.has(x.id), title: "I know this" });
       box.setAttribute("aria-label", `I know ${x.label}`);
       box.addEventListener("change", () => {
-        if (box.checked) learned.add(x.id); else learned.delete(x.id);
-        saveLearned();
+        setLearned(x.id, box.checked);
         tally();
       });
       return h("li", { style: `--c:var(--l${x.L.i})` }, box,
@@ -1003,7 +1019,14 @@
     const list = [].concat(hosts).filter((h) => open.has(h) !== on);
     if (!list.length) return;
     for (const h of list) { if (on) open.add(h); else open.delete(h); }
-    if (!on && state.focus && list.includes(state.focus.host)) state.focus = state.focus.host;
+    // Folding away a selected concept hands the selection to its parent, and
+    // the address has to follow, or a reload or a shared link reopens it.
+    let moved = false;
+    if (!on) {
+      if (state.focus && list.includes(state.focus.host)) { state.focus = state.focus.host; moved = true; }
+      if (state.target && list.includes(state.target.host)) { state.target = state.target.host; moved = true; }
+      if (state.target === state.focus) state.target = null;
+    }
     for (const L of new Set(list.map((h) => h.L))) stack(L);
     H = Math.max(...layers.map((L) => L.h)) + PAD_TOP;
     render();
@@ -1011,6 +1034,11 @@
     applyEra();
     refresh();
     if (state.focus && !state.target && !state.study) showNode(state.focus, true);
+    if (moved) {
+      if (state.study) showStudy(state.focus);
+      else if (state.target) showPath(state.focus, state.target);
+      writeMarker();
+    }
   }
 
   function select(n, opts = {}) {
@@ -1200,11 +1228,15 @@
     setEra(y);
   });
   playBtn.addEventListener("click", play);
-  $("#timeBtn").addEventListener("click", () => openTimeline(bar.hidden));
+  $("#timeBtn").addEventListener("click", () => { if (built) openTimeline(bar.hidden); });
   $("#eraClose").addEventListener("click", () => openTimeline(false));
 
+  function hashMark() {
+    try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; }
+  }
+
   function readMarker(instant) {
-    const mark = decodeURIComponent(location.hash.slice(1));
+    const mark = hashMark();
     if (mark.startsWith("study:")) {
       const n = byId.get(mark.slice(6));
       if (n) { if (!seen(n)) setEra(born(n)); openStudy(n); centerOn([n], instant); }
@@ -1261,9 +1293,11 @@
   function drawResults(open) {
     results.hidden = !open;
     q.setAttribute("aria-expanded", open);
+    if (open && hits.length) q.setAttribute("aria-activedescendant", `hit-${cursor}`);
+    else q.removeAttribute("aria-activedescendant");
     if (!open) return;
     results.replaceChildren(...(hits.length ? hits.map((n, i) => {
-      const li = h("li", { role: "option", style: `--c:var(--l${n.L.i})` },
+      const li = h("li", { id: `hit-${i}`, role: "option", style: `--c:var(--l${n.L.i})` },
         h("span", { className: "dot" }), n.label, h("span", { className: "where" }, n.L.name));
       li.setAttribute("aria-selected", i === cursor);
       li.addEventListener("pointerdown", (e) => { e.preventDefault(); choose(n); });
@@ -1271,10 +1305,19 @@
     }) : [h("li", { className: "none" }, "Nothing matches that yet")]));
   }
 
-  function choose(n) {
+  // Closing the search forgets its results too, so Enter on an empty box
+  // can't pick something from the last search.
+  function closeSearch() {
     q.value = "";
+    hits = [];
+    cursor = 0;
     drawResults(false);
     q.blur();
+  }
+
+  function choose(n) {
+    if (!built) return;
+    closeSearch();
     showView("map");
     select(n, { center: true });
   }
@@ -1288,7 +1331,7 @@
       if (!hits.length) return;
       cursor = (cursor + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
       drawResults(true);
-    } else if (e.key === "Enter" && hits[cursor]) {
+    } else if (e.key === "Enter" && purify(q.value) && hits[cursor]) {
       e.preventDefault();
       choose(hits[cursor]);
     }
@@ -1364,6 +1407,7 @@
   }
 
   document.addEventListener("keydown", (e) => {
+    if (!built) return;
     const typing = document.activeElement === q;
     // Form controls keep their own arrow keys: the timeline slider steps
     // through years with them.
@@ -1375,7 +1419,7 @@
     }
     if (e.key === "/" && !typing) { e.preventDefault(); q.focus(); q.select(); return; }
     if (e.key === "Escape") {
-      if (typing) { q.value = ""; drawResults(false); q.blur(); }
+      if (typing) closeSearch();
       else if (!index.hidden) showView("map");
       else clear();
       return;
@@ -1401,7 +1445,7 @@
       Object.assign(view, home());
       apply();
       built = true;
-      if (location.hash.length > 1) track("link/" + decodeURIComponent(location.hash.slice(1)));
+      if (hashMark()) track("link/" + hashMark());
       if (!readMarker(true)) refresh();
     } else {
       apply();
