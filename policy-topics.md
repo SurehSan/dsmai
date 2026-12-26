@@ -16,7 +16,8 @@ What adding it involves:
 
 - **`data.js`:** add the layer entry above, then add its concepts with `add("policy", "<group>", [...])`.
 - **`map.css`:** add a colour for the new layer, `--l8`, in the three places the other layer colours are defined (light theme and both dark-theme blocks). See "Colour" below.
-- **No other code changes:** `map.js` and `scripts/check.js` loop over whatever layers exist, so they don't assume eight.
+- **`map.js`:** give `refLabel` a third case so links to laws say "Read the law". See "Link labels" below.
+- **Layout and checks need nothing:** the rest of `map.js` and `scripts/check.js` loop over whatever layers exist, so they don't assume eight.
 
 ### Colour
 
@@ -40,6 +41,101 @@ The lines to add to `map.css`:
 /* dark theme, in both dark blocks after --l7 */
 --l8:#e0849f;
 ```
+
+### Link labels
+
+The link under a concept's title gets its text from `refLabel` in `assets/js/map.js`. Right now there are two cases: "Read the paper" for arXiv, Nature, DOI and PDF links, and "Project site" for everything else. Without a change, every EUR-Lex, US Code and Federal Register link would show as "Project site →", which is wrong for a law.
+
+Current code:
+
+```js
+const refLabel = (url) => (/arxiv\.org|nature\.com|doi\.org|\.pdf$/.test(url) ? "Read the paper" : "Project site");
+```
+
+With the third case:
+
+```js
+const refLabel = (url) =>
+  /eur-lex\.europa\.eu|uscode\.house\.gov|federalregister\.gov|govinfo\.gov/.test(url) ? "Read the law"
+  : /arxiv\.org|nature\.com|doi\.org|\.pdf$/.test(url) ? "Read the paper"
+  : "Project site";
+```
+
+- **The law check comes first:** EUR-Lex and GovInfo also serve PDFs, and those would otherwise match `\.pdf$` and say "Read the paper".
+- **The sites are named one by one, not every `.gov` site:** the FDA device list is on fda.gov, but it's a list of devices, not a law, so "Project site" fits it better. The C2PA specification is a standard, so it also stays "Project site".
+- **The list grows with the layer:** each new source of laws (a state legislature, the UK's legislation.gov.uk) needs its domain added here.
+
+## Concept detail panel
+
+Clicking a concept opens a detail panel, built by `showNode` in `assets/js/map.js`. Every policy concept gets the same panel, filled in from its entry in `data.js` and from the dependency graph. Nothing in the panel needs to change for the new layer.
+
+Template, with what fills each part:
+
+```text
+09 Policy and governance · <group>              ← layer number and name, then the entry's group
+
+<label>                                          ← label
+<year>   <Read the law | Read the paper | Project site> →    ← year and ref (see "Link labels")
+
+<text>                                           ← text
+
+<n>  concepts beneath it                         ← everything it rests on, at every level
+<n>  that depend on it                           ← everything built on it, at every level
+<n>  levels in its longest chain                 ← longest run of prerequisites down to Mathematics
+
+The mathematics underneath                       ← one row per Mathematics group it uses
+<Linear algebra>   ■■■■□□   <used>/<total>       ← how many of that group's concepts are beneath it
+
+Made directly on                                 ← its needs list
+<concept> <concept> ...
+
+Leads directly to                                ← concepts whose needs list includes it
+<concept> ...  (or "Nothing yet. This is where the map ends.")
+
+[Study list: <n> concepts in order]              ← all its prerequisites, sorted for learning
+[Trace a path from here]                         ← pick a second concept to see how they connect
+Or shift-click any concept to see how the two connect.
+```
+
+What the panel would look like for policy concepts:
+
+- **The layer header reads "09 Policy and governance":** the number comes from the layer's position, so it appears with no extra work.
+- **"Leads directly to" will usually be empty:** the policy layer is the last one, so nothing to its right can depend on it. Only other policy concepts in the same layer can, for example an "EU AI Act" entry that needs "Compute thresholds".
+- **"Concepts beneath it" will be large:** policy concepts sit on top of everything, so their study lists will be long. That's expected, and it shows how much technology each rule touches.
+- **The paragraph should say what the rule does, not argue for or against it:** existing entries describe and explain, and the Flock draft follows that pattern by stating what the debate is about.
+
+## Other things to update
+
+Adding the layer touches more than the data, styles and link labels above. Concept and dependency counts below are as of now and will go up once the policy concepts are in. `node scripts/check.js` prints the new totals.
+
+**Text that says "eight layers" or gives counts**
+
+- [ ] `README.md` line 5: "301 concepts and 827 dependencies, in eight layers from mathematics to applications". Change to nine layers, ending at policy and governance, with the new counts.
+- [ ] `CITATION.cff` line 5: "301 concepts in modern AI and the 827 dependencies". Update the counts.
+- [ ] `.zenodo.json` description: same counts, and its list of what the map traces could mention policy.
+- [ ] `index.html` `<meta name="description">` and `og:description`: these don't give counts, but they could mention policy if it should show up in search results and link previews.
+
+**Images**
+
+- [ ] `assets/og.jpg`, the link preview image: retake it so the ninth column shows.
+- [ ] `screenshots/overview.jpg`, `path.jpg`, `transformer.jpg` and `timeline.gif`, used in the README: retake them, at least the overview.
+
+**Releases**
+
+- [ ] Version number: the last release was 1.0.1. A new layer is a bigger change than the releases so far, so 1.1.0 or 2.0.0 would fit. Update `CITATION.cff` and `.zenodo.json` to match.
+
+**Contributing**
+
+- [ ] `CONTRIBUTING.md`: add a note on policy entries: link to the official text, describe the rule rather than take a side, and add any new law site's domain to `refLabel`.
+- [ ] `.github/ISSUE_TEMPLATE/correction.yml`: the "Source" field asks for "A paper, book or page". Adding "or the official text of a law" would point contributors to the right kind of source.
+
+**Things to check by hand after adding the layer**
+
+- [ ] **Width:** the map gets one column wider. Check that the "Fit the whole map" button still leaves labels readable on a laptop screen, and check the phone layout.
+- [ ] **Timeline:** concepts without a year appear when their newest dependency does. Policy concepts should have their own year (when the law passed or the practice began) so they don't all appear at once at the end.
+- [ ] **Search:** give each entry an `aka` with the names people actually search for, such as "gdpr", "ai act" or "flock".
+- [ ] **Colour:** look at the burgundy column next to the teal Applications column in both light and dark themes.
+- [ ] **`node scripts/check.js` passes:** it catches duplicate ids, unknown ids in `needs`, dependencies that point to a later layer, cycles, and missing descriptions. It also rejects en and em dashes in `label`, `text` and `aka`, so text copied from an official source (which often has them, for example in date ranges like "2022–2024") needs plain hyphens instead.
 
 ## Already in the map (closest to policy)
 
