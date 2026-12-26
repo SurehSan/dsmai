@@ -68,5 +68,5 @@ if (problems.length) {
 }
 console.log(`${nodes.length} concepts, ${edges} dependencies, ${layers.length} layers: ok`);
 for (const l of layers) {
-  console.log(`  ${l.name.padEnd(14)} ${nodes.filter((n) => n.layer === l.id).length}`);
+  console.log(`  ${l.name.padEnd(22)} ${nodes.filter((n) => n.layer === l.id).length}`);
 }

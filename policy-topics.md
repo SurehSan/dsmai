@@ -1,10 +1,14 @@
 # AI policy topics: working list
 
-The map has no AI policy concepts yet. Every match for "policy" in `assets/js/data.js` uses the reinforcement learning sense (policy gradients, PPO, diffusion policies). This file collects policy topics that could be added and links each one to concepts that already exist.
+This file collects AI policy topics for the map and links each one to concepts that already exist. Before this work the map had no policy concepts: every match for "policy" in `assets/js/data.js` used the reinforcement learning sense (policy gradients, PPO, diffusion policies).
+
+## Status
+
+Implemented: the ninth layer with all 26 policy concepts, its colour, the "Read the law" link label, Licence plate readers in the Applications layer, and the doc updates marked done in "Other things to update". `node scripts/check.js` passes with 328 concepts, 927 dependencies and 9 layers, and the map renders the new column. Not committed yet. The version number stays at 1.1.0, and the screenshots haven't been retaken.
 
 ## Plan: a 9th layer, "Policy and governance"
 
-The map has eight layers, left to right: Mathematics, Computing, Methods, Software, Architectures, Models, Fields, Applications. Policy and governance would be one combined layer, placed ninth, to the right of Applications. That position fits how the map works: each concept can only depend on concepts in its own layer or layers to its left, and policy builds on everything else, applications most of all.
+The map had eight layers, left to right: Mathematics, Computing, Methods, Software, Architectures, Models, Fields, Applications. Policy and governance is one combined layer, placed ninth, to the right of Applications. That position fits how the map works: each concept can only depend on concepts in its own layer or layers to its left, and policy builds on everything else, applications most of all.
 
 Proposed layer entry for the `layers` list in `data.js`:
 
@@ -106,14 +110,14 @@ What the panel would look like for policy concepts:
 
 ## Other things to update
 
-Adding the layer touches more than the data, styles and link labels above. Concept and dependency counts below are as of now and will go up once the policy concepts are in. `node scripts/check.js` prints the new totals.
+Adding the layer touches more than the data, styles and link labels above. `node scripts/check.js` prints the current totals if more concepts are added later.
 
 **Text that says "eight layers" or gives counts**
 
-- [ ] `README.md` line 5: "301 concepts and 827 dependencies, in eight layers from mathematics to applications". Change to nine layers, ending at policy and governance, with the new counts.
-- [ ] `CITATION.cff` line 5: "301 concepts in modern AI and the 827 dependencies". Update the counts.
-- [ ] `.zenodo.json` description: same counts, and its list of what the map traces could mention policy.
-- [ ] `index.html` `<meta name="description">` and `og:description`: these don't give counts, but they could mention policy if it should show up in search results and link previews.
+- [x] `README.md` line 5: now "328 concepts and 927 dependencies, in nine layers from mathematics to applications and the policy that governs them".
+- [x] `CITATION.cff` line 5: counts updated to 328 and 927.
+- [x] `.zenodo.json` description: counts updated to 328 and 927. Its list of what the map traces was left as it is.
+- [x] `index.html` `<meta name="description">`: now "...from linear algebra to LLMs and AI policy...". `og:description`: now "Pick any concept in modern AI, from the maths to the laws that govern it, and see everything under it in the order to learn it."
 
 **Images**
 
@@ -122,20 +126,20 @@ Adding the layer touches more than the data, styles and link labels above. Conce
 
 **Releases**
 
-- [ ] Version number: the last release was 1.0.1. A new layer is a bigger change than the releases so far, so 1.1.0 or 2.0.0 would fit. Update `CITATION.cff` and `.zenodo.json` to match.
+- [x] Version number: decided to leave it at 1.1.0 in `CITATION.cff` and `.zenodo.json`.
 
 **Contributing**
 
-- [ ] `CONTRIBUTING.md`: add a note on policy entries: link to the official text, describe the rule rather than take a side, and add any new law site's domain to `refLabel`.
-- [ ] `.github/ISSUE_TEMPLATE/correction.yml`: the "Source" field asks for "A paper, book or page". Adding "or the official text of a law" would point contributors to the right kind of source.
+- [x] `CONTRIBUTING.md`: new "Policy and governance entries" section: link to the official text, describe the rule rather than take a side, and add any new law site's domain to `refLabel`.
+- [x] `.github/ISSUE_TEMPLATE/correction.yml`: the "Source" field now adds "For a law or rule, the official text."
 
 **Things to check by hand after adding the layer**
 
 - [ ] **Width:** the map gets one column wider. Check that the "Fit the whole map" button still leaves labels readable on a laptop screen, and check the phone layout.
-- [ ] **Timeline:** concepts without a year appear when their newest dependency does. Policy concepts should have their own year (when the law passed or the practice began) so they don't all appear at once at the end.
-- [ ] **Search:** give each entry an `aka` with the names people actually search for, such as "gdpr", "ai act" or "flock".
-- [ ] **Colour:** look at the burgundy column next to the teal Applications column in both light and dark themes.
-- [ ] **`node scripts/check.js` passes:** it catches duplicate ids, unknown ids in `needs`, dependencies that point to a later layer, cycles, and missing descriptions. It also rejects en and em dashes in `label`, `text` and `aka`, so text copied from an official source (which often has them, for example in date ranges like "2022–2024") needs plain hyphens instead.
+- [x] **Timeline:** 24 of the 26 policy concepts have their own year. Labour conditions for data labellers and Agent liability don't.
+- [x] **Search:** every entry has an `aka`, including "gdpr", "ai act", "flock", "dsa", "section 230" and "c2pa".
+- [x] **Colour:** checked in headless screenshots of both themes. The burgundy shows in the "09" column number and the panel, next to the teal "08".
+- [x] **`node scripts/check.js` passes.** Its per-layer summary was widened so "Policy and governance" lines up. It catches duplicate ids, unknown ids in `needs`, dependencies that point to a later layer, cycles, and missing descriptions. It also rejects en and em dashes in `label`, `text` and `aka`, so text copied from an official source (which often has them, for example in date ranges like "2022–2024") needs plain hyphens instead.
 
 ## Already in the map (closest to policy)
 
@@ -149,74 +153,81 @@ These are technical concepts, not policy, but policy entries would build on them
 | Content moderation | `moderation` |
 | Federated learning | `federated` |
 
-## Candidates
+## Concepts on the map
 
-Each heading below would be a group within the policy layer.
+All 26 candidate topics are now in the policy layer, in five groups. Licence plate readers moved to the Applications layer, and two policy concepts build on it. The tables give each entry's id, year, what it needs, and its source.
 
-### Data and training
+### Applications › Physical world
 
-| Topic | Connects to |
-|---|---|
-| Copyright and training data | `webdata`, `laion`, `codedata`, `curation`, `genai`, `t2i`, `music` |
-| Data privacy law (GDPR, consent, right to be forgotten) | `webdata`, `federated`, `recsys`, `feeds` |
-| Differential privacy | `federated`, `probability`, `montecarlo` |
-| Machine unlearning | `transfer`, `distill`, `curation` |
-| Labour conditions for data labellers | `labelling`, `rlhf`, `reward` |
-| Datasheets for datasets (2018) | `imagenet`, `laion`, `curation` |
+| Concept | id | Year | Needs | Source |
+|---|---|---|---|---|
+| Licence plate readers (Flock cameras) | `plates` | 1976 | `ocr`, `detection`, `cloud` | none |
 
-### Fairness and accountability
+Its paragraph now describes the technology only. The policy questions (how long sightings are kept, who may search them, whether a warrant is needed) moved into Facial recognition and surveillance limits.
 
-| Topic | Connects to |
-|---|---|
-| Algorithmic fairness (hiring, lending, justice) | `supervised`, `logreg`, `metrics`, `fraud`, `tabular` |
-| Facial recognition limits and bans | `cv`, `detection`, `metrics` |
-| Model cards (2019) | `benchmarks`, `metrics`, `openweights` |
-| Explainability requirements | `interp`, `trees`, `featureeng` |
-| Independent audits and third-party evaluation | `safety`, `benchmarks`, `llmjudge`, `adversarial` |
+Built on by: `privacylaw`, `surveillance`.
 
-### Frontier models and safety
+### Policy › Data and training
 
-| Topic | Connects to |
-|---|---|
-| EU AI Act | `llm`, `safety`, `scaling`, `medical`, `driving` |
-| Compute thresholds (10²⁵ FLOPs in the EU AI Act) | `scaling`, `gpu`, `datacentre` |
-| Open- vs closed-weight release | `openweights`, `local`, `lora`, `adversarial` |
-| Responsible scaling and frontier safety frameworks | `alignment`, `safety`, `scaling`, `constitutional` |
-| Agent liability | `agents`, `tooluse`, `coding` |
+| Concept | id | Year | Needs | Source |
+|---|---|---|---|---|
+| Copyright and training data | `copyright` | 2022 | `webdata`, `laion`, `codedata`, `curation`, `genai`, `t2i`, `music` | none |
+| Data privacy law | `privacylaw` | 2016 | `webdata`, `federated`, `recsys`, `feeds`, `plates` | GDPR, EUR-Lex |
+| Differential privacy | `diffpriv` | 2006 | `probability`, `montecarlo` | none |
+| Machine unlearning | `unlearning` | 2019 | `transfer`, `distill`, `curation` | arXiv 1912.03817 |
+| Labour conditions for data labellers | `labelwork` | none | `labelling`, `rlhf`, `reward` | none |
+| Datasheets for datasets | `datasheets` | 2018 | `imagenet`, `laion`, `curation` | arXiv 1803.09010 |
 
-### Infrastructure and geopolitics
+### Policy › Fairness and accountability
 
-| Topic | Connects to |
-|---|---|
-| Chip export controls (US, since 2022) | `gpu`, `tpu`, `hbm`, `interconnect` |
-| Energy and water use of datacentres | `datacentre`, `cloud`, `scaling` |
-| Compute governance | `cloud`, `scheduler`, `distributed` |
+| Concept | id | Year | Needs | Source |
+|---|---|---|---|---|
+| Algorithmic fairness | `fairness` | 2016 | `supervised`, `logreg`, `metrics`, `fraud`, `tabular` | arXiv 1609.05807 |
+| Facial recognition and surveillance limits | `surveillance` | 2019 | `cv`, `detection`, `metrics`, `plates` | NIST IR 8280 |
+| Model cards | `modelcards` | 2019 | `benchmarks`, `metrics`, `openweights` | arXiv 1810.03993 |
+| Explainability requirements | `explain` | 2016 | `interp`, `trees`, `featureeng` | arXiv 1606.08813 |
+| Independent audits and evaluation | `audits` | 2020 | `safety`, `benchmarks`, `llmjudge`, `adversarial` | arXiv 2001.00973 |
 
-### Sector rules
+### Policy › Frontier models and safety
 
-| Topic | Connects to |
-|---|---|
-| **Licence plate readers (Flock cameras)**: chosen, see below | `ocr`, `detection`, `cloud` |
-| Deepfakes and synthetic media laws | `t2i`, `stylegan`, `diffusion`, `voice`, `tacotron` |
-| Watermarking and content provenance (C2PA) | `t2i`, `genai`, `decoding` |
-| Platform regulation (EU Digital Services Act, Section 230) | `moderation`, `feeds`, `recsys`, `spam` |
-| Medical AI approval (FDA-cleared devices) | `medical`, `bio`, `validation` |
-| Autonomous vehicle regulation | `driving`, `robotics`, `sim2real` |
-| AI in education | `tutors`, `chat` |
-| Misinformation and answer accuracy | `answerengines`, `rag`, `chat` |
+| Concept | id | Year | Needs | Source |
+|---|---|---|---|---|
+| Compute thresholds | `thresholds` | 2023 | `scaling`, `gpu`, `datacentre` | none |
+| EU AI Act | `euaiact` | 2024 | `llm`, `safety`, `scaling`, `medical`, `driving`, `thresholds` | EUR-Lex |
+| Open- vs closed-weight release | `release` | 2019 | `openweights`, `local`, `lora`, `adversarial` | arXiv 1908.09203 |
+| Frontier safety frameworks | `frontiersafety` | 2023 | `alignment`, `safety`, `scaling`, `constitutional` | none |
+| Agent liability | `agentliability` | none | `agents`, `tooluse`, `coding` | none |
 
-#### Licence plate readers (Flock cameras)
+### Policy › Infrastructure and geopolitics
 
-- **Built on:** `ocr`, `detection`, `cloud`
-- **Policy questions:** how long sightings are kept, which agencies can search them, whether a warrant is needed, sharing across states, cities cancelling contracts
-- **Year:** 1976 (ANPR invented in the UK). Flock Safety was founded in 2017.
+| Concept | id | Year | Needs | Source |
+|---|---|---|---|---|
+| Chip export controls | `exportctl` | 2022 | `gpu`, `tpu`, `hbm`, `interconnect` | Federal Register |
+| Energy and water use | `energy` | 2019 | `datacentre`, `cloud`, `scaling` | arXiv 1906.02243 |
+| Compute governance | `computegov` | 2024 | `cloud`, `scheduler`, `distributed`, `thresholds`, `exportctl` | arXiv 2402.08797 |
 
-Draft entry:
+### Policy › Sector rules
 
-```js
-{ id: "plates", label: "Licence plate readers", year: 1976, needs: ["ocr", "detection", "cloud"], aka: "alpr anpr flock cameras surveillance",
-  text: "Cameras that read every passing plate and log when and where each car was seen. Networks like Flock's let police search millions of these sightings, which is why cities now argue over how long the data is kept and who may query it." },
-```
+| Concept | id | Year | Needs | Source |
+|---|---|---|---|---|
+| Deepfake laws | `deepfakes` | 2019 | `t2i`, `stylegan`, `diffusion`, `voice`, `tacotron` | none |
+| Watermarking and content provenance | `provenance` | 2021 | `t2i`, `genai`, `decoding` | C2PA spec |
+| Platform regulation | `platforms` | 2022 | `moderation`, `feeds`, `recsys`, `spam` | Digital Services Act, EUR-Lex |
+| Medical AI approval | `medapproval` | 2018 | `medical`, `validation`, `metrics` | FDA device list |
+| Autonomous vehicle regulation | `avrules` | 2011 | `driving`, `robotics`, `sim2real` | none |
+| AI in education | `aiedu` | 2023 | `tutors`, `chat` | none |
+| Misinformation and answer accuracy | `misinfo` | 2023 | `answerengines`, `rag`, `chat` | none |
+
+### Changes from the candidate list
+
+- **Facial recognition limits and bans** became **Facial recognition and surveillance limits**, so it also covers plate reader networks.
+- **Responsible scaling and frontier safety frameworks** became **Frontier safety frameworks**, a shorter label covering every lab's version.
+- **Deepfakes and synthetic media laws** became **Deepfake laws**, and **Independent audits and third-party evaluation** became **Independent audits and evaluation**. Both labels were shortened to fit the column.
+- **Differential privacy** no longer needs `federated`. The idea dates from 2006 and doesn't depend on federated learning, which came in 2016.
+- **Medical AI approval** needs `metrics` instead of `bio`. Device approval is about proving accuracy, not protein design.
+- **Platform regulation** links to the Digital Services Act (2022) rather than Section 230 (1996). Its year is 2022 because the concepts it needs, such as spam filtering and recommender feeds, came after 1996. The paragraph still mentions Section 230.
+- **Within-layer links were added:** the EU AI Act needs Compute thresholds, and Compute governance needs Compute thresholds and Chip export controls.
+- **No year:** Labour conditions for data labellers and Agent liability have no clear starting year, so they appear on the timeline with their newest prerequisite.
 
 ## Official text for laws and standards
 

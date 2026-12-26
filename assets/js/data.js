@@ -23,6 +23,7 @@
     { id: "models", name: "Models", note: "Landmark models and the techniques that made them work." },
     { id: "fields", name: "Fields", note: "The disciplines people mean when they say AI." },
     { id: "apps", name: "Applications", note: "What gets built and shipped on top of it all." },
+    { id: "policy", name: "Policy and governance", note: "The laws, rules and norms that decide how AI is built and used." },
   ];
 
   const nodes = [];
@@ -765,6 +766,8 @@
       text: "Learned models such as GraphCast now beat traditional numerical forecasts on many measures, producing a ten-day global forecast in about a minute." },
     { id: "robots", label: "General-purpose robots", needs: ["robotics", "vla", "diffpolicy"], aka: "humanoid household robot",
       text: "Robots that fold laundry or stack shelves from instructions, learned from demonstrations rather than programmed task by task." },
+    { id: "plates", label: "Licence plate readers", year: 1976, needs: ["ocr", "detection", "cloud"], aka: "alpr anpr flock cameras surveillance",
+      text: "Cameras that read every passing plate and log when and where each car was seen. Networks such as Flock's pool these sightings in the cloud so police can search across many towns at once." },
   ]);
 
   add("apps", "Ranking", [
@@ -803,6 +806,73 @@
       text: "Software such as vLLM that serves a model to many users at once, batching requests and managing the KV cache." },
     { id: "local", label: "Local models (llama.cpp)", year: 2023, needs: ["llm", "quant", "cpu", "openweights", "pruning", "webgpu", "npu", "mobilenet"], ref: "https://github.com/ggml-org/llama.cpp", aka: "llama.cpp ollama on-device",
       text: "Plain C and C++ inference over quantised weights, so open models run on laptops and phones without a datacentre GPU." },
+  ]);
+
+  add("policy", "Data and training", [
+    { id: "copyright", label: "Copyright and training data", year: 2022, needs: ["webdata", "laion", "codedata", "curation", "genai", "t2i", "music"], aka: "fair use lawsuits licensing scraping",
+      text: "Whether training on copyrighted text, images, code and music without permission is lawful. Lawsuits from authors, artists, news publishers and programmers began in 2022, and courts and governments are still settling the answer." },
+    { id: "privacylaw", label: "Data privacy law", year: 2016, needs: ["webdata", "federated", "recsys", "feeds", "plates"], ref: "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng", aka: "gdpr consent right to be forgotten personal data",
+      text: "Rules on collecting and using personal data. The EU's GDPR, adopted in 2016, requires a legal basis for processing and lets people see, correct and delete what is held about them, which reaches both training data and logs like plate sightings." },
+    { id: "diffpriv", label: "Differential privacy", year: 2006, needs: ["probability", "montecarlo"], aka: "dp noise privacy budget",
+      text: "A mathematical guarantee that adding or removing any one person barely changes a result, achieved by adding calibrated noise. The US Census used it for 2020 data, and it can be applied when training models." },
+    { id: "unlearning", label: "Machine unlearning", year: 2019, needs: ["transfer", "distill", "curation"], ref: arxiv("1912.03817"), aka: "right to be forgotten data deletion",
+      text: "Removing the influence of specific training data from a model without retraining from scratch. Privacy law's right to deletion is one reason to want it, and proving it worked is still hard." },
+    { id: "labelwork", label: "Labour conditions for data labellers", needs: ["labelling", "rlhf", "reward"], aka: "ghost work annotators crowd workers outsourcing",
+      text: "The pay, hours and wellbeing of the people who label data and rank model outputs, often contractors in lower-wage countries. Moderation and safety labelling can mean reviewing disturbing material all day." },
+    { id: "datasheets", label: "Datasheets for datasets", year: 2018, needs: ["imagenet", "laion", "curation"], ref: arxiv("1803.09010"), aka: "dataset documentation provenance",
+      text: "Standard documentation for a dataset: who made it, how it was collected, what it contains and what it should not be used for. Proposed in 2018 and now asked for by several regulations." },
+  ]);
+
+  add("policy", "Fairness and accountability", [
+    { id: "fairness", label: "Algorithmic fairness", year: 2016, needs: ["supervised", "logreg", "metrics", "fraud", "tabular"], ref: arxiv("1609.05807"), aka: "bias discrimination hiring lending compas",
+      text: "Whether automated decisions in hiring, lending, policing and courts treat groups equally. A 2016 result showed that common definitions of fairness cannot all hold at once, so choosing one is a policy decision." },
+    { id: "surveillance", label: "Facial recognition and surveillance limits", year: 2019, needs: ["cv", "detection", "metrics", "plates"], ref: "https://doi.org/10.6028/NIST.IR.8280", aka: "face recognition ban police surveillance alpr flock",
+      text: "Rules on when police and companies may identify people from cameras. San Francisco banned city use of facial recognition in 2019, the year a US government study found error rates varied widely across demographic groups. Plate reader networks raise the same questions: how long data is kept, who may search it, and whether a warrant is needed." },
+    { id: "modelcards", label: "Model cards", year: 2019, needs: ["benchmarks", "metrics", "openweights"], ref: arxiv("1810.03993"), aka: "model documentation transparency",
+      text: "A short document released with a model that states what it is for, how it was evaluated, and where it performs worse. Now standard on model hubs and in many company releases." },
+    { id: "explain", label: "Explainability requirements", year: 2016, needs: ["interp", "trees", "featureeng"], ref: arxiv("1606.08813"), aka: "right to explanation transparency xai",
+      text: "Rules that people affected by an automated decision can learn why it was made. Easy for a small decision tree and hard for a large neural network, which is one reason interpretability research matters to regulators." },
+    { id: "audits", label: "Independent audits and evaluation", year: 2020, needs: ["safety", "benchmarks", "llmjudge", "adversarial"], ref: arxiv("2001.00973"), aka: "algorithmic audit third party evaluation ai safety institute",
+      text: "Testing AI systems by someone other than the people who built them, before or after release. Government AI safety institutes and outside red teams now evaluate frontier models, though what an audit must cover is not yet settled." },
+  ]);
+
+  add("policy", "Frontier models and safety", [
+    { id: "thresholds", label: "Compute thresholds", year: 2023, needs: ["scaling", "gpu", "datacentre"], aka: "flops threshold systemic risk 10^25 10^26",
+      text: "Using training compute as a trigger for extra rules, since it is measurable before a model exists. The EU AI Act sets 10^25 operations for general-purpose models with systemic risk; a 2023 US executive order, since revoked, used 10^26." },
+    { id: "euaiact", label: "EU AI Act", year: 2024, needs: ["llm", "safety", "scaling", "medical", "driving", "thresholds"], ref: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng", aka: "ai act european union regulation risk tiers",
+      text: "The first broad AI law, adopted in 2024 and phased in through 2026 and beyond. It bans a few uses outright, sets duties for high-risk systems such as medical devices and hiring tools, and adds rules for general-purpose models." },
+    { id: "release", label: "Open- vs closed-weight release", year: 2019, needs: ["openweights", "local", "lora", "adversarial"], ref: arxiv("1908.09203"), aka: "open source ai staged release model weights",
+      text: "Whether to publish a model's weights for anyone to run and fine-tune, or keep them behind an API. Open weights help research and competition, but safety training can be fine-tuned away. GPT-2's staged release in 2019 started the debate." },
+    { id: "frontiersafety", label: "Frontier safety frameworks", year: 2023, needs: ["alignment", "safety", "scaling", "constitutional"], aka: "responsible scaling policy rsp preparedness",
+      text: "Commitments by AI labs to test each new model for dangerous capabilities, such as helping with weapons or cyberattacks, and to add safeguards or pause if thresholds are crossed. Several major labs published them from 2023." },
+    { id: "agentliability", label: "Agent liability", needs: ["agents", "tooluse", "coding"], aka: "ai agent responsibility accountability",
+      text: "Who is responsible when an AI agent acts on someone's behalf and causes harm: the user, the developer, or the company deploying it. Existing law on products and agents in the legal sense is being stretched to cover it." },
+  ]);
+
+  add("policy", "Infrastructure and geopolitics", [
+    { id: "exportctl", label: "Chip export controls", year: 2022, needs: ["gpu", "tpu", "hbm", "interconnect"], ref: "https://www.federalregister.gov/documents/2022/10/13/2022-21658/implementation-of-additional-export-controls-certain-advanced-computing-and-semiconductor", aka: "export controls china semiconductors bis nvidia",
+      text: "US rules since October 2022 that restrict selling advanced AI chips, and the equipment to make them, to China and some other countries. Revised several times since, as chips were redesigned to fall under the limits." },
+    { id: "energy", label: "Energy and water use", year: 2019, needs: ["datacentre", "cloud", "scaling"], ref: arxiv("1906.02243"), aka: "carbon emissions electricity water cooling environment",
+      text: "The electricity and cooling water that training and serving models consume. A 2019 paper put numbers on the carbon cost of training, and grid capacity is now a limit on where datacentres can be built." },
+    { id: "computegov", label: "Compute governance", year: 2024, needs: ["cloud", "scheduler", "distributed", "thresholds", "exportctl"], ref: arxiv("2402.08797"), aka: "know your customer cloud reporting chip tracking",
+      text: "Governing AI through the hardware it runs on, because chips are physical, countable and made by few companies. Ideas include reporting large training runs and checking who rents large clusters." },
+  ]);
+
+  add("policy", "Sector rules", [
+    { id: "deepfakes", label: "Deepfake laws", year: 2019, needs: ["t2i", "stylegan", "diffusion", "voice", "tacotron"], aka: "synthetic media non-consensual images election voice cloning",
+      text: "Laws against harmful synthetic images, video and voices, especially non-consensual intimate images, impersonation and fake election content. US states began passing them in 2019." },
+    { id: "provenance", label: "Watermarking and content provenance", year: 2021, needs: ["t2i", "genai", "decoding"], ref: "https://spec.c2pa.org/specifications/specifications/2.4/specs/ContentCredentials.html", aka: "c2pa content credentials watermark ai detection",
+      text: "Marking AI-generated media so it can be recognised later, either with hidden watermarks or with signed records of where a file came from, as in the C2PA standard from 2021. Marks can often be stripped, so neither is proof on its own." },
+    { id: "platforms", label: "Platform regulation", year: 2022, needs: ["moderation", "feeds", "recsys", "spam"], ref: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex%3A32022R2065", aka: "digital services act dsa section 230 online safety",
+      text: "Rules for sites that host and rank what users post. In the US, Section 230 has shielded platforms from liability for user content since 1996; the EU's Digital Services Act of 2022 makes the largest ones assess the risks of their recommender systems." },
+    { id: "medapproval", label: "Medical AI approval", year: 2018, needs: ["medical", "validation", "metrics"], ref: "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices", aka: "fda clearance medical device regulation",
+      text: "Regulators treat diagnostic AI as a medical device that must show it works before sale. In 2018 the FDA authorised the first system to diagnose an eye disease without a doctor reading the images." },
+    { id: "avrules", label: "Autonomous vehicle regulation", year: 2011, needs: ["driving", "robotics", "sim2real"], aka: "self-driving law robotaxi testing permits",
+      text: "Rules for testing and deploying self-driving cars, set state by state in the US since Nevada's 2011 law. Questions include permits for driverless taxis, crash reporting, and who is at fault." },
+    { id: "aiedu", label: "AI in education", year: 2023, needs: ["tutors", "chat"], aka: "academic integrity cheating student data schools",
+      text: "School and university rules on AI after chat assistants arrived, from early bans in 2023 to policies on when students may use it, how work is assessed, and how student data is protected." },
+    { id: "misinfo", label: "Misinformation and answer accuracy", year: 2023, needs: ["answerengines", "rag", "chat"], aka: "hallucination false information defamation",
+      text: "What happens when AI systems state false things confidently, from invented citations to defamatory claims about real people. Courts have sanctioned lawyers for filing briefs with made-up cases." },
   ]);
 
   window.DSMAI = { layers, nodes };

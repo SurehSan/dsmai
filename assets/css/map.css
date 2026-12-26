@@ -14,7 +14,7 @@
 
   /* one hue per layer, left to right */
   --l0:#2f4f7f; --l1:#666660; --l2:#2e6b4f; --l3:#8a5a2b;
-  --l4:#a6402a; --l5:#b0820f; --l6:#6d3b5e; --l7:#2b6a73;
+  --l4:#a6402a; --l5:#b0820f; --l6:#6d3b5e; --l7:#2b6a73; --l8:#9b2f50;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -26,7 +26,7 @@
     --shadow:0 10px 30px rgba(0,0,0,.45);
     --rail-bg:#173326; --rail-line:rgba(255,255,255,.14);
     --l0:#8ea9d8; --l1:#a4a49c; --l2:#7cc49f; --l3:#c99a68;
-    --l4:#e58a6e; --l5:#e2b84f; --l6:#c595b6; --l7:#79bcc5;
+    --l4:#e58a6e; --l5:#e2b84f; --l6:#c595b6; --l7:#79bcc5; --l8:#e0849f;
     color-scheme:dark;
   }
 }
@@ -38,7 +38,7 @@
   --shadow:0 10px 30px rgba(0,0,0,.45);
   --rail-bg:#173326; --rail-line:rgba(255,255,255,.14);
   --l0:#8ea9d8; --l1:#a4a49c; --l2:#7cc49f; --l3:#c99a68;
-  --l4:#e58a6e; --l5:#e2b84f; --l6:#c595b6; --l7:#79bcc5;
+  --l4:#e58a6e; --l5:#e2b84f; --l6:#c595b6; --l7:#79bcc5; --l8:#e0849f;
   color-scheme:dark;
 }
 

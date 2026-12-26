@@ -25,6 +25,12 @@ All content is in `assets/js/data.js`. Each concept has an `id`, `label`, `text`
 - A concept can only need concepts in its own layer or an earlier one.
 - Use plain hyphens, not en or em dashes.
 
+### Policy and governance entries
+
+- Link `ref` to the official text of the law or rule, such as EUR-Lex or the US Code, rather than to news coverage.
+- Describe what the rule does and what the debate is about, without taking a side.
+- If the official text is on a site `refLabel` in `assets/js/map.js` doesn't know yet, add its domain there so the link reads "Read the law".
+
 Before opening a pull request, run:
 
 ```sh

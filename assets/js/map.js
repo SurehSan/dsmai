@@ -753,7 +753,11 @@
     return h("div", { className: "chips" }, list.slice().sort(byPlace).map(chip));
   }
 
-  const refLabel = (url) => (/arxiv\.org|nature\.com|doi\.org|\.pdf$/.test(url) ? "Read the paper" : "Project site");
+  // Law sites come first: they also serve PDFs, which would read as papers.
+  const refLabel = (url) =>
+    /eur-lex\.europa\.eu|uscode\.house\.gov|federalregister\.gov|govinfo\.gov/.test(url) ? "Read the law"
+    : /arxiv\.org|nature\.com|doi\.org|\.pdf$/.test(url) ? "Read the paper"
+    : "Project site";
 
   function listing(words) {
     if (words.length < 2) return words.join("");

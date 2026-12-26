@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24157574.svg)](https://doi.org/10.5281/zenodo.24157574)
 
-A learning reference for modern AI. Pick any concept, from linear algebra to chat assistants, and see what it is built on and the order to learn those things in. 301 concepts and 827 dependencies, in eight layers from mathematics to applications.
+A learning reference for modern AI. Pick any concept, from linear algebra to chat assistants, and see what it is built on and the order to learn those things in. 328 concepts and 927 dependencies, in nine layers from mathematics to applications and the policy that governs them.
 
 **Live:** https://dsmai.aravpanwar.com/
 
